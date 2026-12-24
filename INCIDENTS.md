@@ -29,3 +29,15 @@
 **Fix:** I added `004` to copy `body` into empty `content` fields. I didn't edit `003` because it had already run in production. I also updated the seed script, which only filled `body`.
 
 **Test:** `test/notes-migration.test.js`. It creates a note before `003`, runs the remaining migrations and checks the text is still there.
+
+## 6. Duplicate leads and thank-you emails
+
+**How I found it:** The README says people tap Send more than once, so I followed `submission_id` from the form to the server.
+
+**Cause:** The form sends the same ID on every tap, but the server never checked it. It also sent the email before saving the lead.
+
+**Fix:** Added a unique index on `submission_id`, so the database refuses a second copy even across Lambda instances. The email is sent only when a lead is actually saved. Older duplicates are kept, not deleted.
+
+**Test:** `test/duplicate-lead.test.js` sends the same enquiry twice at once and expects one lead and one email.
+
+**Limitation:** If the email fails after saving, another tap won't resend it. A retry queue would fix that.
