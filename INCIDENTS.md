@@ -8,6 +8,16 @@
 
 **Test:** `test/digest.test.js`. With the server on UTC, a lead at 1 AM IST must appear in that day's summary.
 
+## 2. Leads today counter dropped to zero
+
+**How I found it:** The README says Lambda runs several copies and shuts idle ones down, so I looked for anything kept in memory.
+
+**Cause:** The count was a variable inside one server. A new copy started at zero, and each copy only counted its own leads.
+
+**Fix:** The count now comes from the database, from midnight IST.
+
+**Test:** `test/stats.test.js` adds leads directly to the database and checks that only today's (IST) are counted.
+
 ## 4. Manager could see another team's leads
 
 **How I found it:** I read `access.js`, then checked every route in `app.js` that touches leads.
