@@ -1,3 +1,13 @@
+## 1. Late-night leads missing from the summary
+
+**How I found it:** I compared how lead times are saved (UTC) with how the digest works out "yesterday".
+
+**Cause:** The end of the day was set in IST, but the start had no time zone, so it used the server's clock. Lambda runs on UTC by default, even in Mumbai, so the day started at 5:30 AM IST and earlier leads were skipped. The README and code comment say the server is on IST, which is why it looked fine.
+
+**Fix:** Added `+05:30` to the start time and corrected the comment.
+
+**Test:** `test/digest.test.js`. With the server on UTC, a lead at 1 AM IST must appear in that day's summary.
+
 ## 4. Manager could see another team's leads
 
 **How I found it:** I read `access.js`, then checked every route in `app.js` that touches leads.
