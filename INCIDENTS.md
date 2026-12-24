@@ -1,0 +1,21 @@
+## 4. Manager could see another team's leads
+
+**How I found it:** I read `access.js`, then checked every route in `app.js` that touches leads.
+
+**Cause:** Two problems. Managers were treated like admins, so they could see every lead. Also, opening a single lead or adding a note never checked who was asking, so changing the ID was enough to reach any lead.
+
+**Fix:** Only admins see everything now. Managers are limited to their own team, and both single-lead routes use the same access rule as the list.
+
+**Test:** `test/lead-access.test.js`. A sales manager tries to list, open and add a note to an accounts lead.
+
+**Noticed, not changed:** The app trusts the `x-user-id` header, so anyone can pretend to be another user. This needs real login, which I left out of this task.
+
+## 5. Notes showed empty after the migration
+
+**How I found it:** I read the migrations in order and compared them with the column the app reads notes from.
+
+**Cause:** `003` added a `content` column and tried to copy the old text into it, but only where `content` was already filled. It was empty on every row, so nothing was copied. The old text was still safe in `body`.
+
+**Fix:** I added `004` to copy `body` into empty `content` fields. I didn't edit `003` because it had already run in production. I also updated the seed script, which only filled `body`.
+
+**Test:** `test/notes-migration.test.js`. It creates a note before `003`, runs the remaining migrations and checks the text is still there.
