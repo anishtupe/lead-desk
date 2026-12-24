@@ -1,3 +1,5 @@
+Some commits are out of order: for problem 6 the fix was committed before its test, and for problems 1, 4 and 5 parts of the work were committed late. I kept the history as it was.
+
 ## 1. Late-night leads missing from the summary
 
 **How I found it:** I compared how lead times are saved (UTC) with how the digest works out "yesterday".
@@ -42,12 +44,16 @@
 
 ## 6. Duplicate leads and thank-you emails
 
+I committed this fix before its test. I checked afterwards that the test fails on the earlier commit 
+
 **How I found it:** The README says people tap Send more than once, so I followed `submission_id` from the form to the server.
 
 **Cause:** The form sends the same ID on every tap, but the server never checked it. It also sent the email before saving the lead.
 
 **Fix:** Added a unique index on `submission_id`, so the database refuses a second copy even across Lambda instances. The email is sent only when a lead is actually saved. Older duplicates are kept, not deleted.
+I committed this fix before its test. I checked afterwards that the test fails on the earlier commit (e212fe4).
 
 **Test:** `test/duplicate-lead.test.js` sends the same enquiry twice at once and expects one lead and one email.
 
 **Limitation:** If the email fails after saving, another tap won't resend it. A retry queue would fix that.
+ 
